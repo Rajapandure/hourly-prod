@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPC Hourly Production Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       Corporate Enterprise Light Design Tokens (ERP / SAP Fiori / Stripe Style)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-header: #F1F5F9;
+      --bg-zebra: #FAFBFD;
+      --bg-hover: #EFF6FF;
+
+      --border-subtle: #E2E8F0;
+      --border-default: #CBD5E1;
+      --border-focus: #1E40AF;
+      --focus-ring: rgba(30, 64, 175, 0.14);
+
+      --brand-primary: #1E40AF;
+      --brand-primary-hover: #1E3A8A;
+      --brand-soft-bg: #EFF6FF;
+      --brand-soft-border: #BFDBFE;
+
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #B91C1C;
+      --danger-hover: #FEE2E2;
+
+      --eff-high-bg: #DCFCE7;
+      --eff-high-text: #15803D;
+      --eff-mid-bg: #FEF3C7;
+      --eff-mid-text: #B45309;
+      --eff-low-bg: #FEE2E2;
+      --eff-low-text: #B91C1C;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-th: #334155;
+
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-modal: 0 20px 40px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 20px;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean Light Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Minimal 1.75px Stroke Inline SVG Icons */
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       Login Screen
+       ========================================================================== */
+    .login-wrapper {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: 32px 28px;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 8px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .login-subtitle {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .demo-access {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .demo-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .demo-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .demo-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .demo-hint code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       Main Layout & Panels
+       ========================================================================== */
+    .container {
+      max-width: 1720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px 22px;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 14px 20px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .meta-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .role-pill {
+      background: var(--brand-soft-bg);
+      border: 1px solid var(--brand-soft-border);
+      color: var(--brand-primary);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented View Switcher (Table | Cards) */
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg-header);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-toggle-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-primary);
+    }
+
+    .view-toggle-btn.active {
+      background: #FFFFFF;
+      color: var(--brand-primary);
+      border-color: var(--border-subtle);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Form Grids & Inputs */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .grid-add {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field-group label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    input[readonly], select:disabled {
+      background: var(--bg-header);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    input.input-error {
+      border-color: var(--danger-text);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    /* KPI Strip */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .kpi-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+
+    .kpi-box.accent-navy {
+      background: var(--brand-soft-bg);
+      border-color: var(--brand-soft-border);
+    }
+
+    .kpi-box.accent-navy .kpi-label {
+      color: var(--brand-primary);
+    }
+
+    .kpi-box.accent-navy .kpi-value {
+      color: var(--brand-primary);
+    }
+
+    /* Toolbar & Buttons */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      color: #334155;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    button:hover {
+      background: var(--bg-subtle);
+      border-color: #94A3B8;
+      color: var(--text-primary);
+    }
+
+    button.primary-solid {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    button.primary-solid:hover {
+      background: var(--brand-primary-hover);
+      border-color: var(--brand-primary-hover);
+      color: #FFFFFF;
+    }
+
+    button.secondary {
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      color: #334155;
+    }
+
+    button.secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    button.danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    button.danger:hover {
+      background: var(--danger-hover);
+      border-color: #FCA5A5;
+      color: #991B1B;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Filter Bar */
+    .mobile-filter-toggle {
+      display: none;
+    }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .filter-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .inline-filter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-filter label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .inline-filter input, .inline-filter select {
+      width: auto;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       Desktop Table View (Sticky SR. & CARD NO., Zebra Striping, Crisp Borders)
+       ========================================================================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    thead th {
+      background: var(--bg-header);
+      color: var(--text-th);
+      font-weight: 700;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-default);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    tbody td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: center;
+      vertical-align: middle;
+      color: var(--text-primary);
+      background: #FFFFFF;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: var(--bg-zebra);
+    }
+
+    tbody tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    /* Sticky Left Columns (SR. and CARD NO.) */
+    table.prod-table th:nth-child(1),
+    table.prod-table td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      min-width: 44px;
+      width: 44px;
+    }
+    table.prod-table th:nth-child(1) { z-index: 6; }
+
+    table.prod-table th:nth-child(3),
+    table.prod-table td:nth-child(3) {
+      position: sticky;
+      left: 44px;
+      z-index: 4;
+      border-right: 1px solid var(--border-default);
+    }
+    table.prod-table th:nth-child(3) { z-index: 6; }
+
+    td select {
+      width: auto;
+      padding: 5px 7px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      max-width: 195px;
+    }
+
+    td select.card-select {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      max-width: 215px;
+    }
+
+    td input[type="number"], td input[type="text"] {
+      padding: 5px 6px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .w-hr  { width: 52px; }
+    .w-sam { width: 68px; }
+    .w-tgt { width: 74px; }
+    .w-whr { width: 56px; }
+    .w-rem { width: 130px; font-family: var(--font-sans) !important; text-align: left !important; }
+
+    /* High-Contrast Efficiency Status Badges */
+    .eff-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 11.5px;
+      background: var(--eff-high-bg);
+      color: var(--eff-high-text);
+    }
+
+    .eff-badge.mid {
+      background: var(--eff-mid-bg);
+      color: var(--eff-mid-text);
+    }
+
+    .eff-badge.low {
+      background: var(--eff-low-bg);
+      color: var(--eff-low-text);
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .empty-state {
+      padding: 30px 14px !important;
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       Mobile-First Cards View
+       ========================================================================== */
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .op-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .op-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .op-card-id-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .op-card-top-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sr-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .op-card-no {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--brand-primary);
+    }
+
+    .op-card-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .op-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .op-card-metrics {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .op-card-prod-summary {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .op-card-prod-summary strong {
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    /* 3x3 Touch-Friendly Hourly Grid */
+    .hours-grid-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hours-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hour-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hour-cell span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .hour-cell input {
+      min-height: 44px;
+      height: 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 6px;
+      background: var(--bg-subtle);
+    }
+
+    .hour-cell input:focus {
+      background: #FFFFFF;
+    }
+
+    /* Collapsible Operation & SAM Details Drawer inside Card */
+    .op-details-toggle {
+      width: 100%;
+      justify-content: space-between;
+      padding: 9px 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-th);
+      font-size: 12px;
+    }
+
+    .op-details-toggle:hover {
+      background: var(--bg-header);
+      color: var(--text-primary);
+    }
+
+    .op-details-summary {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      max-width: 85%;
+    }
+
+    .op-details-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .op-details-body .span-2 {
+      grid-column: span 2;
+    }
+
+    .op-sam-row {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       Sticky Mobile Bottom Action Bar
+       ========================================================================== */
+    .mobile-sticky-bar {
+      display: none;
+    }
+
+    /* ==========================================================================
+       Modals & Toast
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 960px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-pill.active {
+      background: var(--eff-high-bg);
+      color: var(--eff-high-text);
+    }
+
+    .status-pill.disabled {
+      background: var(--eff-low-bg);
+      color: var(--eff-low-text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 999;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-modal);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: #B91C1C;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       Mobile Responsive Breakpoint (<= 768px)
+       ========================================================================== */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px 10px 88px 10px;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+
+      .header-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .header-meta {
+        justify-content: flex-start;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .kpi-box {
+        padding: 10px 12px;
+      }
+
+      .kpi-value {
+        font-size: 19px;
+      }
+
+      /* Prevent iOS zoom on inputs */
+      input, select {
+        font-size: 16px;
+        min-height: 42px;
+      }
+
+      .hour-cell input {
+        height: 44px;
+        font-size: 16px;
+      }
+
+      button {
+        min-height: 40px;
+        padding: 9px 12px;
+      }
+
+      .cards-container {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-filter-toggle {
+        display: inline-flex;
+      }
+
+      .table-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .table-controls.mobile-collapsed {
+        display: none;
+      }
+
+      .filter-cluster {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .inline-filter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .inline-filter input, .inline-filter select {
+        width: 100% !important;
+      }
+
+      .toolbar button, .toolbar input[type="file"] {
+        flex: 1 1 auto;
+      }
+
+      /* Sticky Bottom Mobile Action Bar */
+      .mobile-sticky-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 800;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border-default);
+        padding: 10px 14px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      }
+
+      .mobile-sticky-stats {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .mobile-stat {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mobile-stat-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .mobile-stat-val {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .mobile-stat-val.navy {
+        color: var(--brand-primary);
+      }
+
+      .mobile-sticky-save {
+        min-height: 44px;
+        padding: 10px 18px;
+        font-size: 13.5px;
+      }
+
+      .toast {
+        bottom: 78px;
+        left: 12px;
+        right: 12px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       LOGIN SCREEN
+       ======================================================================== -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-header">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </span>
+        <h1 class="login-title">PPC Production Control</h1>
+      </div>
+      <p class="login-subtitle">Sign in as Admin or Assigned Line Writer (Lines 1–14)</p>
+
+      <form class="login-form" onsubmit="handleLogin(event)">
+        <div class="field-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="admin or line1..line14" autocomplete="username" required />
+        </div>
+        <div class="field-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="primary-solid" style="padding:11px; font-size:13.5px;">Sign In</button>
+      </form>
+
+      <div id="loginError" class="error-banner"></div>
+
+      <div class="demo-access">
+        <div class="demo-label">Quick Demo Access</div>
+        <div class="demo-btn-row">
+          <button type="button" class="secondary" onclick="quickFillLogin('admin', 'admin123')">Demo: Admin</button>
+          <button type="button" class="secondary" onclick="quickFillLogin('line1', 'line1@123')">Demo: Line 1 Writer</button>
+        </div>
+        <div class="demo-hint">
+          <strong>Admin:</strong> <code>admin</code> / <code>admin123</code><br />
+          <strong>Line Writers:</strong> <code>line1</code>..<code>line14</code> / <code>line1@123</code>..<code>line14@123</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN APPLICATION
+       ======================================================================== -->
+  <div id="appContainer" class="container hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="panel header-bar">
+      <div class="header-left">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </span>
+        <div>
+          <h1>PPC Hourly Production Management</h1>
+          <div class="header-sub">Garment Line Tracking &amp; SAM Efficiency</div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="role-pill" id="activeUserBadge">Admin</span>
+        <span class="meta-pill" id="lineCountBadge">14 Lines</span>
+        <span class="meta-pill" id="employeeCountBadge">0 Employees</span>
+
+        <!-- STRICT ADMIN-ONLY: Manage Users & Change Password -->
+        <button type="button" class="secondary hidden" id="manageUsersBtn" onclick="openUserModal()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Manage Users
+        </button>
+        <button type="button" class="secondary hidden" id="changePasswordBtn" onclick="openMyPasswordModal()">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Change Password
+        </button>
+
+        <button type="button" class="danger" onclick="logoutUser()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Shift Controls & Live KPIs -->
+    <section class="panel">
+      <div class="section-header">
+        <h2 class="section-title">Shift Controls &amp; Live KPIs</h2>
+        <button type="button" class="secondary" onclick="toggleAddOperatorPanel()" id="toggleAddBtn">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add New Operator
+        </button>
+      </div>
+
+      <div class="grid-4">
+        <div class="field-group">
+          <label for="prodDate">Production Date</label>
+          <input type="date" id="prodDate" onchange="onDateChange()" />
+        </div>
+        <div class="field-group">
+          <label for="lineSelect">Production Line</label>
+          <select id="lineSelect" onchange="onLineChange()"></select>
+        </div>
+        <div class="field-group">
+          <label for="supervisorInput">Supervisor / Writer</label>
+          <input type="text" id="supervisorInput" placeholder="Supervisor name" />
+        </div>
+        <div class="field-group">
+          <label for="workingMinutes">Working Minutes / Emp</label>
+          <input type="number" inputmode="numeric" class="mono" id="workingMinutes" value="540" oninput="onWorkingMinutesChange()" />
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-label">Active Operators</div>
+          <div class="kpi-value" id="kpiEmp">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Total Production</div>
+          <div class="kpi-value" id="kpiProd">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Total SAM Produced</div>
+          <div class="kpi-value" id="kpiSam">0.00</div>
+        </div>
+        <div class="kpi-box accent-navy">
+          <div class="kpi-label">Average Efficiency</div>
+          <div class="kpi-value" id="kpiEff">0.0%</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div id="adminImportGroup" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="font-size:12px; max-width:220px;" />
+          <button type="button" class="secondary" onclick="importMasterCSV()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import Master CSV
+          </button>
+          <button type="button" class="secondary" onclick="downloadMasterTemplate()">Master Template</button>
+        </div>
+
+        <button type="button" class="secondary" id="exportLineBtn" onclick="exportLineCSV()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Line CSV
+        </button>
+        <button type="button" class="secondary" id="exportAllBtn" onclick="exportAllCombinedCSV()">Export All Lines (Combined)</button>
+        <button type="button" class="primary-solid" onclick="saveProductionData()">Save Production</button>
+        <button type="button" class="danger" id="clearAllDataBtn" onclick="openClearModal()">Clear All Data</button>
+      </div>
+    </section>
+
+    <!-- Collapsible Add New Operator Panel -->
+    <section class="panel hidden" id="addOperatorPanel">
+      <div class="section-header">
+        <h2 class="section-title" id="addOperatorHeading">Add New Operator</h2>
+        <button type="button" class="secondary" onclick="toggleAddOperatorPanel()" style="padding:5px 11px;">Hide</button>
+      </div>
+      <div class="grid-add">
+        <div class="field-group">
+          <label for="newCard">Card No. *</label>
+          <input type="text" class="mono" id="newCard" placeholder="e.g. 61100110" oninput="checkDuplicateCardLive()" />
+        </div>
+        <div class="field-group">
+          <label for="newName">Name *</label>
+          <input type="text" id="newName" placeholder="Operator name" />
+        </div>
+        <div class="field-group">
+          <label for="newDoj">DOJ</label>
+          <input type="text" id="newDoj" placeholder="15-Jan" />
+        </div>
+        <div class="field-group">
+          <label for="newGrade">Grade</label>
+          <input type="text" id="newGrade" placeholder="A / B / C" />
+        </div>
+        <div class="field-group">
+          <label for="newSection">Section</label>
+          <input type="text" id="newSection" placeholder="Assembly, Front" />
+        </div>
+        <div class="field-group">
+          <label for="newOptn">Optn Code</label>
+          <input type="text" id="newOptn" placeholder="MF16WMG-4368" />
+        </div>
+        <div class="field-group">
+          <label for="newMachine">Machine</label>
+          <input type="text" id="newMachine" placeholder="SNLS" />
+        </div>
+        <div class="field-group">
+          <label for="newOp">Operation</label>
+          <input type="text" id="newOp" placeholder="Operation name" />
+        </div>
+        <div class="field-group">
+          <label for="newSam">SAM</label>
+          <input type="number" inputmode="decimal" class="mono" step="0.01" id="newSam" placeholder="0.35" />
+        </div>
+        <div class="field-group">
+          <label for="lockedLineDisplay">Assigned Line</label>
+          <input type="text" id="lockedLineDisplay" readonly />
+        </div>
+        <div class="field-group">
+          <button type="button" class="primary-solid" onclick="addNewOperator()">Save Operator</button>
+        </div>
+      </div>
+      <div id="duplicateCardWarning" class="error-banner"></div>
+    </section>
+
+    <!-- Hourly Production Sheet (Table | Cards) -->
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Hourly Production Sheet</h2>
+          <div class="helper-note" style="margin-top:2px;">SAM Produced = Prod &times; SAM &nbsp;&middot;&nbsp; Target = (Work Hrs &times; 60) &divide; SAM</div>
+        </div>
+
+        <div class="sheet-header-actions">
+          <!-- Mobile Filters Drawer Toggle -->
+          <button type="button" class="secondary mobile-filter-toggle" id="mobileFilterToggleBtn" onclick="toggleMobileFilters()">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Filters
+            <span class="badge-count hidden" id="activeFilterBadge">0</span>
+          </button>
+
+          <!-- Segmented View Switcher: Table | Cards -->
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button type="button" class="view-toggle-btn" id="btnViewTable" onclick="setViewMode('table', true)">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+              Table
+            </button>
+            <button type="button" class="view-toggle-btn" id="btnViewCards" onclick="setViewMode('cards', true)">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>
+              Cards
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar (Always visible on desktop, collapsible on mobile) -->
+      <div class="table-controls mobile-collapsed" id="filtersDrawer">
+        <div class="filter-cluster">
+          <div class="inline-filter">
+            <label for="cardFilterInput">Search:</label>
+            <input type="text" id="cardFilterInput" placeholder="Card No. or Name..." oninput="onFilterChange()" style="width:165px;" />
+          </div>
+          <div class="inline-filter">
+            <label for="cardDropdownFilter">Card No.:</label>
+            <select id="cardDropdownFilter" onchange="onCardDropdownFilterChange()">
+              <option value="">All Card Nos. (Asc)</option>
+            </select>
+          </div>
+          <div class="inline-filter">
+            <label for="sectionFilterSelect">Section:</label>
+            <select id="sectionFilterSelect" onchange="onFilterChange()">
+              <option value="ALL">All Sections (A-Z)</option>
+            </select>
+          </div>
+          <div class="inline-filter">
+            <label for="modelCategoryFilter">Model:</label>
+            <select id="modelCategoryFilter" onchange="onFilterChange()">
+              <option value="ALL">All Model Categories</option>
+            </select>
+          </div>
+          <div class="inline-filter">
+            <label for="operationFilterSelect">Operation:</label>
+            <select id="operationFilterSelect" onchange="onFilterChange()">
+              <option value="ALL">All Operations (A-Z)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="secondary" onclick="resetTableFilters()">Clear Filters</button>
+      </div>
+
+      <!-- Desktop Table View -->
+      <div class="table-wrapper" id="tableViewContainer">
+        <table class="prod-table">
+          <thead>
+            <tr>
+              <th>SR.</th>
+              <th>LINE</th>
+              <th>CARD NO.</th>
+              <th>NAME</th>
+              <th>DOJ</th>
+              <th>GRADE</th>
+              <th>SECTION</th>
+              <th>OPTN CODE</th>
+              <th>MACHINE</th>
+              <th>OPERATION</th>
+              <th>SAM</th>
+              <th>TARGET</th>
+              <th>WORK HRS</th>
+              <th>H1</th>
+              <th>H2</th>
+              <th>H3</th>
+              <th>H4</th>
+              <th>H5</th>
+              <th>H6</th>
+              <th>H7</th>
+              <th>H8</th>
+              <th>H9</th>
+              <th>PROD</th>
+              <th>SAM PROD</th>
+              <th>EFF %</th>
+              <th>SING</th>
+              <th>REMARKS</th>
+            </tr>
+          </thead>
+          <tbody id="prodBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Cards View -->
+      <div class="cards-container hidden" id="cardsViewContainer"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Mobile Action Bar (<= 768px) -->
+  <div id="mobileStickyBar" class="mobile-sticky-bar hidden">
+    <div class="mobile-sticky-stats">
+      <div class="mobile-stat">
+        <span class="mobile-stat-label">Total Prod</span>
+        <span class="mobile-stat-val" id="mobileStickyProd">0</span>
+      </div>
+      <div class="mobile-stat">
+        <span class="mobile-stat-label">Avg Eff</span>
+        <span class="mobile-stat-val navy" id="mobileStickyEff">0.0%</span>
+      </div>
+    </div>
+    <button type="button" class="primary-solid mobile-sticky-save" onclick="saveProductionData()">Save Production</button>
+  </div>
+
+  <!-- ========================================================================
+       ADMIN-ONLY USER MANAGEMENT MODAL
+       ======================================================================== -->
+  <div id="userModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeUserModal()">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 class="section-title">User Management &amp; Password Reset</h2>
+        <button type="button" class="secondary" onclick="closeUserModal()" style="padding:5px 12px;">Close</button>
+      </div>
+      <p class="helper-note" style="margin:0 0 14px 0;">
+        Admin-only control: Update display names, reset passwords (min. 6 characters), or enable/disable Line Writer logins. Leave the password field blank to keep the existing password.
+      </p>
+      <div class="table-wrapper" style="max-height:60vh; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>USERNAME</th>
+              <th>ROLE / LINE</th>
+              <th>DISPLAY NAME</th>
+              <th>NEW PASSWORD</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ADMIN-ONLY CHANGE MY PASSWORD MODAL
+       ======================================================================== -->
+  <div id="myPasswordModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeMyPasswordModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="section-title">Change My Password</h2>
+        <button type="button" class="secondary" onclick="closeMyPasswordModal()" style="padding:5px 12px;">Close</button>
+      </div>
+      <form class="login-form" onsubmit="submitMyPasswordChange(event)" style="margin-top:12px;">
+        <div class="field-group">
+          <label for="curPwdInput">Current Password</label>
+          <input type="password" id="curPwdInput" placeholder="Enter current password" required />
+        </div>
+        <div class="field-group">
+          <label for="newPwdInput">New Password (min. 6 chars)</label>
+          <input type="password" id="newPwdInput" placeholder="Enter new password" minlength="6" required />
+        </div>
+        <div class="field-group">
+          <label for="confirmPwdInput">Confirm New Password</label>
+          <input type="password" id="confirmPwdInput" placeholder="Re-enter new password" minlength="6" required />
+        </div>
+        <button type="submit" class="primary-solid" style="padding:10px; font-size:13px;">Update Password</button>
+      </form>
+      <div id="myPwdError" class="error-banner"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ADMIN-ONLY CLEAR ALL DATA CONFIRMATION MODAL
+       ======================================================================== -->
+  <div id="clearConfirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeClearModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="section-title" style="color:var(--danger-text);">Clear All Data</h2>
+        <button type="button" class="secondary" onclick="closeClearModal()" style="padding:4px 10px;">Close</button>
+      </div>
+      <p class="helper-note" style="font-size:13px; color:var(--text-secondary); margin:0;">
+        This will permanently remove all Employee Master records and saved hourly production entries across all 14 lines. User accounts will remain intact.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="secondary" onclick="closeClearModal()">Cancel</button>
+        <button type="button" class="danger" onclick="confirmClearAllData()">Delete All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // Storage Keys & Constants
+    // =========================================================================
+    const STORE_USERS_KEY = 'ppc_erp_light_v6_users';
+    const STORE_EMPS_KEY = 'ppc_erp_light_v6_employees';
+    const STORE_PROD_KEY = 'ppc_erp_light_v6_production';
+    const STORE_SESSION_KEY = 'ppc_erp_light_v6_session';
+    const DEFAULT_SECTIONS = ['Assembly', 'Back', 'Finishing', 'Front', 'Preparatory'];
+
+    // Seed 15 Accounts: 1 Admin + 14 Line Writers
+    function createDefaultUsers() {
+      const list = [
+        { id: 1, username: 'admin', password: 'admin123', role: 'admin', assigned_line: null, display_name: 'Admin (All Lines)', is_active: 1 }
+      ];
+      for (let i = 1; i <= 14; i++) {
+        list.push({
+          id: i + 1,
+          username: `line${i}`,
+          password: `line${i}@123`,
+          role: 'writer',
+          assigned_line: i,
+          display_name: `Line ${i} Writer`,
+          is_active: 1
+        });
+      }
+      return list;
+    }
+
+    // Realistic Pre-Loaded Sample Operators: Line 1 (6), Line 2 (2), Line 14 (4)
+    const INITIAL_EMPLOYEES = [
+      // Line 1 (6 operators)
+      { line_no: 1, card_no: '61100109', name: 'KAKDU JITESH VADU', doj: '07-Dec', grade: 'B', section: 'Assembly', optn_code: 'MA S16WMG-4451-2027', machine: 'BH', operation: 'Key Hole to Waistband', sam: 0.16 },
+      { line_no: 1, card_no: '61100139', name: 'AMRUT LAKHAMA DANDEKAR', doj: '12-Dec', grade: 'A', section: 'Assembly', optn_code: 'MA S10WMG-4451-2027', machine: 'KANSAI', operation: 'Waist band stitch', sam: 0.95 },
+      { line_no: 1, card_no: '61100149', name: 'KAVITA JAGDISH MASMAR', doj: '13-Dec', grade: 'B', section: 'Assembly', optn_code: 'MAS2WMG-4451-2027', machine: '5T O/L', operation: 'Side seam join', sam: 0.65 },
+      { line_no: 1, card_no: '61100154', name: 'SACHIN DIWAL KHANZODE', doj: '13-Dec', grade: 'B', section: 'Assembly', optn_code: 'MAS18WMG-4274-2027', machine: 'ABLA', operation: 'Loop attach', sam: 0.66 },
+      { line_no: 1, card_no: '61100187', name: 'JYOTI DILIP DUBLA', doj: '10-Jan', grade: 'B', section: 'Back', optn_code: 'MB4WMG-4451-2027', machine: 'FOA', operation: 'Back rise join', sam: 0.38 },
+      { line_no: 1, card_no: '61100261', name: 'SHARAD BABU VANGAD', doj: '01-Mar', grade: 'A', section: 'Front', optn_code: 'MF11WMG-4451-2027', machine: 'SNLS', operation: 'Zipper Att to Top Fly', sam: 0.33 },
+      // Line 2 (2 operators)
+      { line_no: 2, card_no: '61100312', name: 'RAMESH HARIBHAI PATEL', doj: '14-Feb', grade: 'A', section: 'Front', optn_code: 'MF11WMG-4451-2027', machine: 'SNLS', operation: 'Zipper Att to Top Fly', sam: 0.33 },
+      { line_no: 2, card_no: '61100389', name: 'DEEPAK KISAN GIMBHAL', doj: '04-Apr', grade: 'B', section: 'Finishing', optn_code: 'MAS23WMG-4274-2027', machine: 'SNLS', operation: 'Hemming bottom finish', sam: 0.42 },
+      // Line 14 (4 operators)
+      { line_no: 14, card_no: '61100044', name: 'SRUSHTI RAJESHBHAI DUBLA', doj: '05-May', grade: 'OJT', section: 'Front', optn_code: 'MF16WMG-4368', machine: 'SNLS', operation: 'Crotch join', sam: 0.28 },
+      { line_no: 14, card_no: '61100049', name: 'SABINA NATHU SAMBAR', doj: '02-Jun', grade: 'C', section: 'Front', optn_code: 'MF8WMG-4368', machine: 'APJ', operation: 'J-stitch @ left fly', sam: 0.32 },
+      { line_no: 14, card_no: '61100696', name: 'DIPESH DAHAYA TANKARI', doj: '21-May', grade: 'A', section: 'Back', optn_code: 'MB5WMG-4368', machine: '2NCS', operation: 'Back yoke attach', sam: 0.39 },
+      { line_no: 14, card_no: '61101959', name: 'PRAMILA SANTOSH GIMBHAL', doj: '02-Aug', grade: 'B', section: 'Assembly', optn_code: 'MAS19WMG-4368', machine: 'LOOP SETTER', operation: 'Loop attach', sam: 0.66 }
+    ];
+
+    // Pre-fill H1–H4 hourly production on Line 1 so KPIs and all 3 efficiency badge tiers show live immediately
+    function createInitialProductionStore(todayStr) {
+      return {
+        [`${todayStr}_line_1`]: {
+          meta: { supervisor: 'Raja', working_minutes: 540 },
+          rows: {
+            '61100109': { section: 'Assembly', optn_code: 'MA S16WMG-4451-2027', machine: 'BH', operation: 'Key Hole to Waistband', sam: 0.16, target: 3375.0, custom_target: false, working_hours: 9, custom_hours: false, hours: ['660', '680', '670', '690', '', '', '', '', ''], sing: 'OK', remarks: 'Running smooth' },
+            '61100139': { section: 'Assembly', optn_code: 'MA S10WMG-4451-2027', machine: 'KANSAI', operation: 'Waist band stitch', sam: 0.95, target: 568.4, custom_target: false, working_hours: 9, custom_hours: false, hours: ['115', '120', '118', '122', '', '', '', '', ''], sing: 'OK', remarks: '' },
+            '61100149': { section: 'Assembly', optn_code: 'MAS2WMG-4451-2027', machine: '5T O/L', operation: 'Side seam join', sam: 0.65, target: 830.8, custom_target: false, working_hours: 9, custom_hours: false, hours: ['135', '140', '130', '138', '', '', '', '', ''], sing: 'OK', remarks: '' },
+            '61100154': { section: 'Assembly', optn_code: 'MAS18WMG-4274-2027', machine: 'ABLA', operation: 'Loop attach', sam: 0.66, target: 818.2, custom_target: false, working_hours: 9, custom_hours: false, hours: ['120', '125', '115', '122', '', '', '', '', ''], sing: '', remarks: 'Thread change H3' },
+            '61100187': { section: 'Back', optn_code: 'MB4WMG-4451-2027', machine: 'FOA', operation: 'Back rise join', sam: 0.38, target: 1421.1, custom_target: false, working_hours: 9, custom_hours: false, hours: ['145', '155', '150', '140', '', '', '', '', ''], sing: '', remarks: 'Folder adjustment' },
+            '61100261': { section: 'Front', optn_code: 'MF11WMG-4451-2027', machine: 'SNLS', operation: 'Zipper Att to Top Fly', sam: 0.33, target: 1636.4, custom_target: false, working_hours: 9, custom_hours: false, hours: ['330', '345', '350', '340', '', '', '', '', ''], sing: 'OK', remarks: 'Target ahead' }
+          }
+        }
+      };
+    }
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let usersDB = [];
+    let employeesDB = [];
+    let productionDB = {};
+    let currentUser = null;
+    let activeRows = [];
+
+    let viewMode = window.innerWidth <= 768 ? 'cards' : 'table';
+    let manualViewOverride = false;
+    const expandedCardDetails = new Set();
+
+    function loadStore() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      try {
+        const uRaw = localStorage.getItem(STORE_USERS_KEY);
+        usersDB = uRaw ? JSON.parse(uRaw) : createDefaultUsers();
+      } catch (_) {
+        usersDB = createDefaultUsers();
+      }
+
+      try {
+        const eRaw = localStorage.getItem(STORE_EMPS_KEY);
+        employeesDB = eRaw ? JSON.parse(eRaw) : INITIAL_EMPLOYEES.map(e => ({ ...e }));
+      } catch (_) {
+        employeesDB = INITIAL_EMPLOYEES.map(e => ({ ...e }));
+      }
+
+      try {
+        const pRaw = localStorage.getItem(STORE_PROD_KEY);
+        productionDB = pRaw ? JSON.parse(pRaw) : createInitialProductionStore(todayStr);
+      } catch (_) {
+        productionDB = createInitialProductionStore(todayStr);
+      }
+    }
+
+    function persistUsers() {
+      try { localStorage.setItem(STORE_USERS_KEY, JSON.stringify(usersDB)); } catch (_) {}
+    }
+    function persistEmployees() {
+      try { localStorage.setItem(STORE_EMPS_KEY, JSON.stringify(employeesDB)); } catch (_) {}
+    }
+    function persistProduction() {
+      try { localStorage.setItem(STORE_PROD_KEY, JSON.stringify(productionDB)); } catch (_) {}
+    }
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.toggle('error', isError);
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // =========================================================================
+    // Sorting, Categorization & Calculation Helpers
+    // =========================================================================
+    function compareCardAsc(a, b) {
+      const sA = String(a ?? '').trim();
+      const sB = String(b ?? '').trim();
+      const nA = /^\d+$/.test(sA);
+      const nB = /^\d+$/.test(sB);
+      if (nA && nB) return Number(sA) - Number(sB) || sA.localeCompare(sB);
+      if (nA) return -1;
+      if (nB) return 1;
+      return sA.localeCompare(sB, undefined, { sensitivity: 'base' });
+    }
+
+    function compareAlphaAsc(a, b) {
+      return String(a ?? '').trim().localeCompare(String(b ?? '').trim(), undefined, { sensitivity: 'base', numeric: true });
+    }
+
+    function uniqueSortedAlpha(values) {
+      const seen = new Set();
+      const out = [];
+      for (const v of values) {
+        const clean = String(v ?? '').trim();
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(clean);
+        }
+      }
+      return out.sort(compareAlphaAsc);
+    }
+
+    function extractModelCategory(optnCode) {
+      const str = String(optnCode ?? '').trim();
+      if (!str) return 'Uncategorized';
+      for (const p of str.split('-').map(x => x.trim())) {
+        if (/^\d{4}$/.test(p)) return p;
+      }
+      const m4 = str.match(/\b(\d{4})\b/);
+      if (m4) return m4[1];
+      const mAny = str.match(/(\d+)/);
+      return mAny ? mAny[1] : 'Other';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getDefaultWorkingHours() {
+      const mins = parseFloat(document.getElementById('workingMinutes').value) || 540;
+      return Number((mins / 60).toFixed(2));
+    }
+
+    function calcTargetFromSam(samVal, workingHoursVal) {
+      const sam = parseFloat(samVal) || 0;
+      const availMins = (parseFloat(workingHoursVal) || 0) * 60;
+      return (sam > 0 && availMins > 0) ? Number((availMins / sam).toFixed(1)) : 0;
+    }
+
+    function getScopedEmployees() {
+      if (!currentUser || currentUser.role === 'admin') return employeesDB;
+      return employeesDB.filter(e => Number(e.line_no) === Number(currentUser.assigned_line));
+    }
+
+    // =========================================================================
+    // View Mode & Mobile Filter Drawer
+    // =========================================================================
+    function setViewMode(mode, isManual = false) {
+      viewMode = mode === 'cards' ? 'cards' : 'table';
+      if (isManual) manualViewOverride = true;
+
+      document.getElementById('btnViewTable').classList.toggle('active', viewMode === 'table');
+      document.getElementById('btnViewCards').classList.toggle('active', viewMode === 'cards');
+      document.getElementById('tableViewContainer').classList.toggle('hidden', viewMode !== 'table');
+      document.getElementById('cardsViewContainer').classList.toggle('hidden', viewMode !== 'cards');
+
+      if (currentUser) renderProductionViews();
+    }
+
+    function handleViewportResize() {
+      if (manualViewOverride) return;
+      const desired = window.innerWidth <= 768 ? 'cards' : 'table';
+      if (desired !== viewMode) {
+        setViewMode(desired, false);
+      }
+    }
+
+    function toggleMobileFilters() {
+      document.getElementById('filtersDrawer').classList.toggle('mobile-collapsed');
+    }
+
+    function updateActiveFilterBadge() {
+      let count = 0;
+      if (document.getElementById('cardFilterInput').value.trim()) count++;
+      if (document.getElementById('cardDropdownFilter').value.trim()) count++;
+      if (document.getElementById('sectionFilterSelect').value !== 'ALL') count++;
+      if (document.getElementById('modelCategoryFilter').value !== 'ALL') count++;
+      if (document.getElementById('operationFilterSelect').value !== 'ALL') count++;
+
+      const badge = document.getElementById('activeFilterBadge');
+      badge.textContent = String(count);
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    // =========================================================================
+    // Authentication & Strict Admin-Only Access Rules
+    // =========================================================================
+    function quickFillLogin(username, password) {
+      document.getElementById('loginUsername').value = username;
+      document.getElementById('loginPassword').value = password;
+      handleLogin({ preventDefault: () => {} });
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+
+      const found = usersDB.find(u => u.username.toLowerCase() === username);
+      if (!found || found.password !== password) {
+        errEl.textContent = 'Invalid username or password.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!Number(found.is_active)) {
+        errEl.textContent = 'This account has been disabled by Admin.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      currentUser = {
+        id: found.id,
+        username: found.username,
+        role: found.role,
+        assigned_line: found.assigned_line,
+        display_name: found.display_name
+      };
+      try { sessionStorage.setItem(STORE_SESSION_KEY, JSON.stringify(currentUser)); } catch (_) {}
+      enterApp();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      activeRows = [];
+      expandedCardDetails.clear();
+      try { sessionStorage.removeItem(STORE_SESSION_KEY); } catch (_) {}
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('mobileStickyBar').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      document.getElementById('mobileStickyBar').classList.remove('hidden');
+
+      const isAdmin = currentUser.role === 'admin';
+      document.getElementById('activeUserBadge').textContent = currentUser.display_name;
+
+      // STRICT ADMIN-ONLY: Hide User Management, Change Password, Import, Combined Export, Clear Data for Line Writers
+      document.getElementById('adminImportGroup').classList.toggle('hidden', !isAdmin);
+      document.getElementById('exportAllBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('clearAllDataBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('manageUsersBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('changePasswordBtn').classList.toggle('hidden', !isAdmin);
+
+      updateEmployeeCountBadge();
+      populateLineDropdowns();
+      refreshFilterControls();
+
+      setViewMode(window.innerWidth <= 768 ? 'cards' : 'table', false);
+
+      const activeLine = Number(document.getElementById('lineSelect').value);
+      loadLine(activeLine);
+    }
+
+    function updateEmployeeCountBadge() {
+      const scoped = getScopedEmployees();
+      const label = currentUser.role === 'writer'
+        ? `${scoped.length} Employees (Line ${currentUser.assigned_line})`
+        : `${scoped.length} Employees (All Lines)`;
+      document.getElementById('employeeCountBadge').textContent = label;
+    }
+
+    function populateLineDropdowns() {
+      const lineSelect = document.getElementById('lineSelect');
+      if (currentUser.role === 'writer') {
+        const assigned = Number(currentUser.assigned_line);
+        lineSelect.innerHTML = `<option value="${assigned}">Line ${assigned}</option>`;
+        lineSelect.value = String(assigned);
+        lineSelect.disabled = true;
+        document.getElementById('lineCountBadge').textContent = `Assigned: Line ${assigned}`;
+        return;
+      }
+
+      lineSelect.disabled = false;
+      const lines = new Set();
+      for (let i = 1; i <= 14; i++) lines.add(i);
+      employeesDB.forEach(e => {
+        const ln = Number(e.line_no);
+        if (ln > 0) lines.add(ln);
+      });
+      const sorted = [...lines].sort((a, b) => a - b);
+      const prev = lineSelect.value;
+      lineSelect.innerHTML = sorted.map(i => `<option value="${i}">Line ${i}</option>`).join('');
+      lineSelect.value = (prev && sorted.includes(Number(prev))) ? prev : '1';
+      document.getElementById('lineCountBadge').textContent = `${sorted.length} Lines`;
+    }
+
+    function updateLockedLineUI(lineNum) {
+      document.getElementById('lockedLineDisplay').value = `Line ${lineNum}`;
+      document.getElementById('addOperatorHeading').textContent = `Add New Operator to Line ${lineNum} (Line Locked)`;
+      const exportBtn = document.getElementById('exportLineBtn');
+      exportBtn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export Line ${lineNum} CSV`;
+    }
+
+    function getAllSectionsSorted() {
+      return uniqueSortedAlpha([
+        ...DEFAULT_SECTIONS,
+        ...getScopedEmployees().map(e => e.section),
+        ...activeRows.map(r => r.section)
+      ]);
+    }
+
+    function refreshFilterControls() {
+      const scoped = getScopedEmployees();
+
+      const cardDropdown = document.getElementById('cardDropdownFilter');
+      const prevCard = cardDropdown.value;
+      const cardMap = new Map();
+      scoped.forEach(e => {
+        const c = String(e.card_no ?? '').trim();
+        if (c && !cardMap.has(c)) cardMap.set(c, e.name || '');
+      });
+      const sortedCards = [...cardMap.keys()].sort(compareCardAsc);
+      cardDropdown.innerHTML = `<option value="">All Card Nos. (Asc)</option>` +
+        sortedCards.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} - ${escapeHtml(cardMap.get(c))}</option>`).join('');
+      if (sortedCards.includes(prevCard)) cardDropdown.value = prevCard;
+
+      const secFilter = document.getElementById('sectionFilterSelect');
+      const prevSec = secFilter.value;
+      const sections = getAllSectionsSorted();
+      secFilter.innerHTML = `<option value="ALL">All Sections (A-Z)</option>` +
+        sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (sections.includes(prevSec)) secFilter.value = prevSec;
+
+      const modelFilter = document.getElementById('modelCategoryFilter');
+      const prevModel = modelFilter.value;
+      const categories = uniqueSortedAlpha(scoped.map(e => extractModelCategory(e.optn_code)));
+      modelFilter.innerHTML = `<option value="ALL">All Model Categories</option>` +
+        categories.map(cat => `<option value="${escapeHtml(cat)}">Model ${escapeHtml(cat)}</option>`).join('');
+      if (categories.includes(prevModel)) modelFilter.value = prevModel;
+
+      const opFilter = document.getElementById('operationFilterSelect');
+      const prevOp = opFilter.value;
+      const operations = uniqueSortedAlpha(scoped.map(e => e.operation));
+      opFilter.innerHTML = `<option value="ALL">All Operations (A-Z)</option>` +
+        operations.map(op => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`).join('');
+      if (operations.includes(prevOp)) opFilter.value = prevOp;
+    }
+
+    // =========================================================================
+    // Load Line & Render Views (Table + Mobile Cards)
+    // =========================================================================
+    function loadLine(lineNum) {
+      if (currentUser.role === 'writer') {
+        lineNum = Number(currentUser.assigned_line);
+        document.getElementById('lineSelect').value = String(lineNum);
+      }
+      updateLockedLineUI(lineNum);
+
+      const dateStr = document.getElementById('prodDate').value;
+      const key = `${dateStr}_line_${lineNum}`;
+      const savedDay = productionDB[key] || { meta: { supervisor: '', working_minutes: 540 }, rows: {} };
+
+      document.getElementById('supervisorInput').value = savedDay.meta.supervisor || '';
+      document.getElementById('workingMinutes').value = savedDay.meta.working_minutes || 540;
+      const defaultHrs = Number(((savedDay.meta.working_minutes || 540) / 60).toFixed(2));
+
+      const lineEmps = employeesDB
+        .filter(e => Number(e.line_no) === Number(lineNum))
+        .sort((a, b) => compareCardAsc(a.card_no, b.card_no));
+
+      activeRows = lineEmps.map(emp => {
+        const saved = savedDay.rows[emp.card_no];
+        if (saved) {
+          return {
+            line_no: Number(lineNum),
+            card_no: emp.card_no,
+            name: emp.name || '',
+            doj: emp.doj || '',
+            grade: emp.grade || '',
+            section: saved.section ?? emp.section ?? '',
+            optn_code: saved.optn_code ?? emp.optn_code ?? '',
+            machine: saved.machine ?? emp.machine ?? '',
+            operation: saved.operation ?? emp.operation ?? '',
+            sam: parseFloat(saved.sam ?? emp.sam) || 0,
+            target: parseFloat(saved.target) || calcTargetFromSam(saved.sam ?? emp.sam, saved.working_hours ?? defaultHrs),
+            custom_target: Boolean(saved.custom_target),
+            working_hours: parseFloat(saved.working_hours ?? defaultHrs) || defaultHrs,
+            custom_hours: Boolean(saved.custom_hours),
+            hours: Array.isArray(saved.hours) ? [...saved.hours] : ['', '', '', '', '', '', '', '', ''],
+            sing: saved.sing || '',
+            remarks: saved.remarks || ''
+          };
+        }
+        const samVal = parseFloat(emp.sam) || 0;
+        return {
+          line_no: Number(lineNum),
+          card_no: emp.card_no,
+          name: emp.name || '',
+          doj: emp.doj || '',
+          grade: emp.grade || '',
+          section: emp.section || '',
+          optn_code: emp.optn_code || '',
+          machine: emp.machine || '',
+          operation: emp.operation || '',
+          sam: samVal,
+          target: calcTargetFromSam(samVal, defaultHrs),
+          custom_target: false,
+          working_hours: defaultHrs,
+          custom_hours: false,
+          hours: ['', '', '', '', '', '', '', '', ''],
+          sing: '',
+          remarks: ''
+        };
+      });
+
+      renderProductionViews();
+    }
+
+    function toggleAddOperatorPanel() {
+      document.getElementById('addOperatorPanel').classList.toggle('hidden');
+    }
+
+    function onDateChange() {
+      loadLine(Number(document.getElementById('lineSelect').value));
+    }
+
+    function onLineChange() {
+      loadLine(Number(document.getElementById('lineSelect').value));
+    }
+
+    function onWorkingMinutesChange() {
+      const defaultHrs = getDefaultWorkingHours();
+      activeRows.forEach(r => {
+        if (!r.custom_hours) r.working_hours = defaultHrs;
+        if (!r.custom_target) r.target = calcTargetFromSam(r.sam, r.working_hours);
+      });
+      renderProductionViews();
+    }
+
+    function onFilterChange() {
+      updateActiveFilterBadge();
+      renderProductionViews();
+    }
+
+    function onCardDropdownFilterChange() {
+      document.getElementById('cardFilterInput').value = document.getElementById('cardDropdownFilter').value;
+      updateActiveFilterBadge();
+      renderProductionViews();
+    }
+
+    function resetTableFilters() {
+      document.getElementById('cardFilterInput').value = '';
+      document.getElementById('cardDropdownFilter').value = '';
+      document.getElementById('sectionFilterSelect').value = 'ALL';
+      document.getElementById('modelCategoryFilter').value = 'ALL';
+      document.getElementById('operationFilterSelect').value = 'ALL';
+      updateActiveFilterBadge();
+      renderProductionViews();
+    }
+
+    function buildCategorizedOptnOptions(selectedCode, selectedModelCategory) {
+      const groupsMap = new Map();
+      employeesDB.forEach(item => {
+        const code = String(item.optn_code ?? '').trim();
+        if (!code) return;
+        const cat = extractModelCategory(code);
+        if (selectedModelCategory && selectedModelCategory !== 'ALL' && cat !== selectedModelCategory) return;
+        if (!groupsMap.has(cat)) groupsMap.set(cat, new Set());
+        groupsMap.get(cat).add(code);
+      });
+
+      const cur = String(selectedCode ?? '').trim();
+      if (cur) {
+        const curCat = extractModelCategory(cur);
+        if (!groupsMap.has(curCat)) groupsMap.set(curCat, new Set());
+        groupsMap.get(curCat).add(cur);
+      }
+
+      let html = '<option value="">Select Optn Code</option>';
+      [...groupsMap.keys()].sort(compareAlphaAsc).forEach(cat => {
+        html += `<optgroup label="Model ${escapeHtml(cat)}">`;
+        [...groupsMap.get(cat)].sort(compareAlphaAsc).forEach(code => {
+          html += `<option value="${escapeHtml(code)}" ${code === cur ? 'selected' : ''}>${escapeHtml(code)}</option>`;
+        });
+        html += '</optgroup>';
+      });
+      return html;
+    }
+
+    function toggleCardDetails(rowIdx) {
+      const key = activeRows[rowIdx] ? activeRows[rowIdx].card_no : String(rowIdx);
+      if (expandedCardDetails.has(key)) {
+        expandedCardDetails.delete(key);
+      } else {
+        expandedCardDetails.add(key);
+      }
+      const body = document.getElementById(`card-details-body-${rowIdx}`);
+      const chev = document.getElementById(`card-details-chev-${rowIdx}`);
+      if (body) body.classList.toggle('hidden', !expandedCardDetails.has(key));
+      if (chev) chev.style.transform = expandedCardDetails.has(key) ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function renderProductionViews() {
+      const tbody = document.getElementById('prodBody');
+      const cardsWrap = document.getElementById('cardsViewContainer');
+      tbody.innerHTML = '';
+      cardsWrap.innerHTML = '';
+
+      const cardText = document.getElementById('cardFilterInput').value.trim().toLowerCase();
+      const cardDrop = document.getElementById('cardDropdownFilter').value.trim();
+      const secFilter = document.getElementById('sectionFilterSelect').value;
+      const modelFilter = document.getElementById('modelCategoryFilter').value;
+      const opFilter = document.getElementById('operationFilterSelect').value;
+
+      const scoped = getScopedEmployees();
+      const uniqueCards = [];
+      const seenCards = new Set();
+      [...scoped].sort((a, b) => compareCardAsc(a.card_no, b.card_no)).forEach(e => {
+        const c = String(e.card_no ?? '').trim();
+        if (c && !seenCards.has(c)) {
+          seenCards.add(c);
+          uniqueCards.push({ card_no: c, name: e.name || '' });
+        }
+      });
+
+      const uniqueSections = getAllSectionsSorted();
+      const uniqueMachines = uniqueSortedAlpha(employeesDB.map(e => e.machine));
+      const uniqueOperations = uniqueSortedAlpha(employeesDB.map(e => e.operation));
+      const sortedRows = [...activeRows].sort((a, b) => compareCardAsc(a.card_no, b.card_no));
+
+      const visibleRows = [];
+      let visibleIndex = 0;
+
+      sortedRows.forEach(row => {
+        const rowIdx = activeRows.indexOf(row);
+        const cardStr = String(row.card_no ?? '').trim();
+        const nameStr = String(row.name ?? '').trim();
+        const rowCat = extractModelCategory(row.optn_code);
+
+        if (cardDrop && cardStr !== cardDrop) return;
+        if (cardText && !cardStr.toLowerCase().includes(cardText) && !nameStr.toLowerCase().includes(cardText)) return;
+        if (secFilter !== 'ALL' && String(row.section ?? '').trim() !== secFilter) return;
+        if (modelFilter !== 'ALL' && rowCat !== modelFilter) return;
+        if (opFilter !== 'ALL' && String(row.operation ?? '').trim() !== opFilter) return;
+
+        visibleIndex++;
+        visibleRows.push(row);
+
+        const cardOptions = '<option value="">Select Card No.</option>' + uniqueCards.map(item =>
+          `<option value="${escapeHtml(item.card_no)}" ${item.card_no === cardStr ? 'selected' : ''}>${escapeHtml(item.card_no)} - ${escapeHtml(item.name)}</option>`
+        ).join('');
+
+        const curSec = String(row.section ?? '').trim();
+        const secList = curSec && !uniqueSections.includes(curSec) ? [curSec, ...uniqueSections].sort(compareAlphaAsc) : uniqueSections;
+        const secOptions = '<option value="">Select Section</option>' + secList.map(s =>
+          `<option value="${escapeHtml(s)}" ${s === curSec ? 'selected' : ''}>${escapeHtml(s)}</option>`
+        ).join('');
+
+        const optnOptions = buildCategorizedOptnOptions(row.optn_code, modelFilter);
+
+        const curMachine = String(row.machine ?? '').trim();
+        const macList = curMachine && !uniqueMachines.includes(curMachine) ? [curMachine, ...uniqueMachines].sort(compareAlphaAsc) : uniqueMachines;
+        const macOptions = '<option value="">Select Machine</option>' + macList.map(m =>
+          `<option value="${escapeHtml(m)}" ${m === curMachine ? 'selected' : ''}>${escapeHtml(m)}</option>`
+        ).join('');
+
+        const curOp = String(row.operation ?? '').trim();
+        const opList = curOp && !uniqueOperations.includes(curOp) ? [curOp, ...uniqueOperations].sort(compareAlphaAsc) : uniqueOperations;
+        const opOptions = '<option value="">Select Operation</option>' + opList.map(op =>
+          `<option value="${escapeHtml(op)}" ${op === curOp ? 'selected' : ''}>${escapeHtml(op)}</option>`
+        ).join('');
+
+        const prod = row.hours.reduce((s, v) => s + (parseFloat(v) || 0), 0);
+        const samProd = prod * (parseFloat(row.sam) || 0);
+        const availMins = (parseFloat(row.working_hours) || 0) * 60;
+        const eff = availMins > 0 ? (samProd / availMins) * 100 : 0;
+        const effClass = eff >= 75 ? '' : (eff >= 50 ? 'mid' : 'low');
+
+        // 1. Desktop Table Row
+        if (viewMode === 'table') {
+          const hourCells = row.hours.map((val, hIdx) =>
+            `<td><input type="number" inputmode="decimal" class="w-hr" min="0" value="${escapeHtml(val)}" oninput="onHourChange(${rowIdx}, ${hIdx}, this.value)" /></td>`
+          ).join('');
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="mono">${visibleIndex}</td>
+            <td class="mono">${escapeHtml(row.line_no)}</td>
+            <td><select class="card-select" onchange="onRowCardSelect(${rowIdx}, this.value)">${cardOptions}</select></td>
+            <td>${escapeHtml(row.name || '-')}</td>
+            <td class="mono">${escapeHtml(row.doj || '-')}</td>
+            <td>${escapeHtml(row.grade || '-')}</td>
+            <td><select onchange="onRowSectionSelect(${rowIdx}, this.value)">${secOptions}</select></td>
+            <td><select onchange="onRowOptnSelect(${rowIdx}, this.value)">${optnOptions}</select></td>
+            <td><select onchange="onRowMachineSelect(${rowIdx}, this.value)">${macOptions}</select></td>
+            <td><select onchange="onRowOperationSelect(${rowIdx}, this.value)">${opOptions}</select></td>
+            <td><input type="number" inputmode="decimal" step="0.01" min="0" class="w-sam" id="inp-sam-${rowIdx}" value="${escapeHtml(row.sam)}" oninput="onRowSamChange(${rowIdx}, this.value)" /></td>
+            <td><input type="number" inputmode="decimal" step="0.1" min="0" class="w-tgt" id="inp-tgt-${rowIdx}" value="${escapeHtml(row.target)}" oninput="onRowTargetChange(${rowIdx}, this.value)" /></td>
+            <td><input type="number" inputmode="decimal" step="0.5" min="0" class="w-whr" id="inp-whr-${rowIdx}" value="${escapeHtml(row.working_hours)}" oninput="onRowWorkHoursChange(${rowIdx}, this.value)" /></td>
+            ${hourCells}
+            <td class="mono" id="cell-prod-${rowIdx}"><strong>${prod}</strong></td>
+            <td class="mono" id="cell-sam-${rowIdx}">${samProd.toFixed(2)}</td>
+            <td id="cell-eff-${rowIdx}"><span class="eff-badge ${effClass}">${eff.toFixed(1)}%</span></td>
+            <td><input type="text" class="w-hr" value="${escapeHtml(row.sing)}" oninput="activeRows[${rowIdx}].sing = this.value" /></td>
+            <td><input type="text" class="w-rem" value="${escapeHtml(row.remarks)}" oninput="activeRows[${rowIdx}].remarks = this.value" /></td>
+          `;
+          tbody.appendChild(tr);
+        }
+
+        // 2. Mobile-First Card
+        if (viewMode === 'cards') {
+          const isExpanded = expandedCardDetails.has(cardStr);
+          const detailsSummary = `Operation & SAM Details (${row.operation || 'Unassigned'} · SAM ${row.sam})`;
+          const hoursHtml = row.hours.map((val, hIdx) => `
+            <div class="hour-cell">
+              <span>H${hIdx + 1}</span>
+              <input type="number" inputmode="decimal" min="0" value="${escapeHtml(val)}" placeholder="0" oninput="onHourChange(${rowIdx}, ${hIdx}, this.value)" />
+            </div>
+          `).join('');
+
+          const card = document.createElement('article');
+          card.className = 'op-card';
+          card.innerHTML = `
+            <div class="op-card-header">
+              <div class="op-card-id-block">
+                <div class="op-card-top-line">
+                  <span class="sr-badge">#${visibleIndex}</span>
+                  <span class="op-card-no">${escapeHtml(row.card_no)}</span>
+                </div>
+                <div class="op-card-name">${escapeHtml(row.name || 'Unnamed Operator')}</div>
+                <div class="op-card-tags">
+                  <span class="tag-chip">Grade: ${escapeHtml(row.grade || '-')}</span>
+                  <span class="tag-chip mono">DOJ: ${escapeHtml(row.doj || '-')}</span>
+                  <span class="tag-chip">${escapeHtml(row.section || 'No Section')}</span>
+                </div>
+              </div>
+              <div class="op-card-metrics">
+                <span id="card-eff-${rowIdx}"><span class="eff-badge ${effClass}">${eff.toFixed(1)}%</span></span>
+                <div class="op-card-prod-summary">
+                  <strong id="card-prod-${rowIdx}">${prod}</strong> / <span id="card-tgt-summary-${rowIdx}">${row.target}</span>
+                </div>
+                <div class="helper-note mono" style="margin:0;" id="card-sam-${rowIdx}">SAM: ${samProd.toFixed(2)}</div>
+              </div>
+            </div>
+
+            <div class="hours-grid-label">
+              <span>Hourly Production (H1 – H9)</span>
+              <span class="mono">Work: ${row.working_hours}h</span>
+            </div>
+            <div class="hours-grid">${hoursHtml}</div>
+
+            <button type="button" class="op-details-toggle" onclick="toggleCardDetails(${rowIdx})">
+              <span class="op-details-summary">${escapeHtml(detailsSummary)}</span>
+              <svg class="icon" id="card-details-chev-${rowIdx}" style="transition:transform 0.16s ease; transform:${isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="op-details-body ${isExpanded ? '' : 'hidden'}" id="card-details-body-${rowIdx}">
+              <div class="field-group span-2">
+                <label>Card No. (Asc)</label>
+                <select class="mono" onchange="onRowCardSelect(${rowIdx}, this.value)">${cardOptions}</select>
+              </div>
+              <div class="field-group span-2">
+                <label>Optn Code (Model Grouped)</label>
+                <select onchange="onRowOptnSelect(${rowIdx}, this.value)">${optnOptions}</select>
+              </div>
+              <div class="field-group">
+                <label>Section</label>
+                <select onchange="onRowSectionSelect(${rowIdx}, this.value)">${secOptions}</select>
+              </div>
+              <div class="field-group">
+                <label>Machine</label>
+                <select onchange="onRowMachineSelect(${rowIdx}, this.value)">${macOptions}</select>
+              </div>
+              <div class="field-group span-2">
+                <label>Operation</label>
+                <select onchange="onRowOperationSelect(${rowIdx}, this.value)">${opOptions}</select>
+              </div>
+              <div class="op-sam-row">
+                <div class="field-group">
+                  <label>SAM</label>
+                  <input type="number" inputmode="decimal" step="0.01" min="0" class="mono" id="card-inp-sam-${rowIdx}" value="${escapeHtml(row.sam)}" oninput="onRowSamChange(${rowIdx}, this.value)" />
+                </div>
+                <div class="field-group">
+                  <label>Target</label>
+                  <input type="number" inputmode="decimal" step="0.1" min="0" class="mono" id="card-inp-tgt-${rowIdx}" value="${escapeHtml(row.target)}" oninput="onRowTargetChange(${rowIdx}, this.value)" />
+                </div>
+                <div class="field-group">
+                  <label>Work Hrs</label>
+                  <input type="number" inputmode="decimal" step="0.5" min="0" class="mono" id="card-inp-whr-${rowIdx}" value="${escapeHtml(row.working_hours)}" oninput="onRowWorkHoursChange(${rowIdx}, this.value)" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label>Sing</label>
+                <input type="text" value="${escapeHtml(row.sing)}" placeholder="OK" oninput="activeRows[${rowIdx}].sing = this.value" />
+              </div>
+              <div class="field-group">
+                <label>Remarks</label>
+                <input type="text" value="${escapeHtml(row.remarks)}" placeholder="Add remark..." oninput="activeRows[${rowIdx}].remarks = this.value" />
+              </div>
+            </div>
+          `;
+          cardsWrap.appendChild(card);
+        }
+      });
+
+      if (visibleRows.length === 0) {
+        const emptyMsg = 'No operators found for this line or filter. Switch to Line 1, 2, or 14 for demo data, import a CSV, or click "Add New Operator".';
+        tbody.innerHTML = `<tr><td colspan="27" class="empty-state">${emptyMsg}</td></tr>`;
+        cardsWrap.innerHTML = `<div class="panel empty-state" style="grid-column:1/-1;">${emptyMsg}</div>`;
+      }
+
+      updateKPIs(visibleRows);
+    }
+
+    // =========================================================================
+    // Core Row Interaction Handlers
+    // =========================================================================
+    // Selecting Card No. updates ONLY Name, DOJ, and Grade
+    function onRowCardSelect(rowIdx, cardNo) {
+      const emp = getScopedEmployees().find(e => String(e.card_no).trim() === String(cardNo).trim());
+      if (!emp) return;
+      activeRows[rowIdx].card_no = emp.card_no;
+      activeRows[rowIdx].name = emp.name || '';
+      activeRows[rowIdx].doj = emp.doj || '';
+      activeRows[rowIdx].grade = emp.grade || '';
+      renderProductionViews();
+    }
+
+    function onRowSectionSelect(rowIdx, val) {
+      activeRows[rowIdx].section = val;
+    }
+
+    // Selecting Optn Code updates Section, Machine, Operation, SAM, and recalculates Target
+    function onRowOptnSelect(rowIdx, optnCode) {
+      activeRows[rowIdx].optn_code = optnCode;
+      const match = employeesDB.find(e => String(e.optn_code).trim() === String(optnCode).trim());
+      if (match) {
+        activeRows[rowIdx].section = match.section || '';
+        activeRows[rowIdx].machine = match.machine || '';
+        activeRows[rowIdx].operation = match.operation || '';
+        const samVal = parseFloat(match.sam) || 0;
+        activeRows[rowIdx].sam = samVal;
+        activeRows[rowIdx].target = calcTargetFromSam(samVal, activeRows[rowIdx].working_hours);
+        activeRows[rowIdx].custom_target = false;
+      }
+      renderProductionViews();
+    }
+
+    function onRowMachineSelect(rowIdx, val) {
+      activeRows[rowIdx].machine = val;
+    }
+
+    function onRowOperationSelect(rowIdx, opVal) {
+      activeRows[rowIdx].operation = opVal;
+      const match = employeesDB.find(e => String(e.operation).trim() === String(opVal).trim());
+      if (match && match.sam) {
+        const samVal = parseFloat(match.sam) || 0;
+        activeRows[rowIdx].sam = samVal;
+        if (!activeRows[rowIdx].custom_target) {
+          activeRows[rowIdx].target = calcTargetFromSam(samVal, activeRows[rowIdx].working_hours);
+        }
+        renderProductionViews();
+      }
+    }
+
+    // Smooth SAM editing without losing input focus
+    function onRowSamChange(rowIdx, val) {
+      const samVal = parseFloat(val);
+      activeRows[rowIdx].sam = isNaN(samVal) ? 0 : samVal;
+      if (!activeRows[rowIdx].custom_target) {
+        const newTgt = calcTargetFromSam(activeRows[rowIdx].sam, activeRows[rowIdx].working_hours);
+        activeRows[rowIdx].target = newTgt;
+        const tgtTable = document.getElementById(`inp-tgt-${rowIdx}`);
+        const tgtCard = document.getElementById(`card-inp-tgt-${rowIdx}`);
+        const tgtSummary = document.getElementById(`card-tgt-summary-${rowIdx}`);
+        if (tgtTable) tgtTable.value = newTgt;
+        if (tgtCard) tgtCard.value = newTgt;
+        if (tgtSummary) tgtSummary.textContent = newTgt;
+      }
+      recalcRow(rowIdx);
+    }
+
+    function onRowTargetChange(rowIdx, val) {
+      const tgt = parseFloat(val) || 0;
+      activeRows[rowIdx].target = tgt;
+      activeRows[rowIdx].custom_target = true;
+      const tgtSummary = document.getElementById(`card-tgt-summary-${rowIdx}`);
+      if (tgtSummary) tgtSummary.textContent = tgt;
+    }
+
+    function onRowWorkHoursChange(rowIdx, val) {
+      const hrs = parseFloat(val) || 0;
+      activeRows[rowIdx].working_hours = hrs;
+      activeRows[rowIdx].custom_hours = true;
+      if (!activeRows[rowIdx].custom_target) {
+        const newTgt = calcTargetFromSam(activeRows[rowIdx].sam, hrs);
+        activeRows[rowIdx].target = newTgt;
+        const tgtTable = document.getElementById(`inp-tgt-${rowIdx}`);
+        const tgtCard = document.getElementById(`card-inp-tgt-${rowIdx}`);
+        const tgtSummary = document.getElementById(`card-tgt-summary-${rowIdx}`);
+        if (tgtTable) tgtTable.value = newTgt;
+        if (tgtCard) tgtCard.value = newTgt;
+        if (tgtSummary) tgtSummary.textContent = newTgt;
+      }
+      recalcRow(rowIdx);
+    }
+
+    function onHourChange(rowIdx, hIdx, val) {
+      activeRows[rowIdx].hours[hIdx] = val;
+      recalcRow(rowIdx);
+    }
+
+    function recalcRow(rowIdx) {
+      const row = activeRows[rowIdx];
+      const prod = row.hours.reduce((s, v) => s + (parseFloat(v) || 0), 0);
+      const samProd = prod * (parseFloat(row.sam) || 0);
+      const availMins = (parseFloat(row.working_hours) || 0) * 60;
+      const eff = availMins > 0 ? (samProd / availMins) * 100 : 0;
+      const effClass = eff >= 75 ? '' : (eff >= 50 ? 'mid' : 'low');
+
+      const prodEl = document.getElementById(`cell-prod-${rowIdx}`);
+      const samEl = document.getElementById(`cell-sam-${rowIdx}`);
+      const effEl = document.getElementById(`cell-eff-${rowIdx}`);
+      if (prodEl) prodEl.innerHTML = `<strong>${prod}</strong>`;
+      if (samEl) samEl.textContent = samProd.toFixed(2);
+      if (effEl) effEl.innerHTML = `<span class="eff-badge ${effClass}">${eff.toFixed(1)}%</span>`;
+
+      const cProd = document.getElementById(`card-prod-${rowIdx}`);
+      const cSam = document.getElementById(`card-sam-${rowIdx}`);
+      const cEff = document.getElementById(`card-eff-${rowIdx}`);
+      if (cProd) cProd.textContent = prod;
+      if (cSam) cSam.textContent = `SAM: ${samProd.toFixed(2)}`;
+      if (cEff) cEff.innerHTML = `<span class="eff-badge ${effClass}">${eff.toFixed(1)}%</span>`;
+
+      updateKPIs(activeRows);
+    }
+
+    function updateKPIs(rows) {
+      let totalProd = 0;
+      let totalSam = 0;
+      let totalMins = 0;
+      rows.forEach(r => {
+        const prod = r.hours.reduce((s, v) => s + (parseFloat(v) || 0), 0);
+        totalProd += prod;
+        totalSam += prod * (parseFloat(r.sam) || 0);
+        totalMins += (parseFloat(r.working_hours) || 0) * 60;
+      });
+      const avgEff = totalMins > 0 ? (totalSam / totalMins) * 100 : 0;
+      document.getElementById('kpiEmp').textContent = rows.length;
+      document.getElementById('kpiProd').textContent = totalProd;
+      document.getElementById('kpiSam').textContent = totalSam.toFixed(2);
+      document.getElementById('kpiEff').textContent = `${avgEff.toFixed(1)}%`;
+
+      const mProd = document.getElementById('mobileStickyProd');
+      const mEff = document.getElementById('mobileStickyEff');
+      if (mProd) mProd.textContent = totalProd;
+      if (mEff) mEff.textContent = `${avgEff.toFixed(1)}%`;
+    }
+
+    // =========================================================================
+    // Add New Operator (Locked to Active Line + Live Duplicate Check)
+    // =========================================================================
+    function findDuplicateCard(cardVal) {
+      const norm = String(cardVal ?? '').trim().toLowerCase();
+      if (!norm) return null;
+      return employeesDB.find(e => String(e.card_no ?? '').trim().toLowerCase() === norm) || null;
+    }
+
+    function checkDuplicateCardLive() {
+      const input = document.getElementById('newCard');
+      const warning = document.getElementById('duplicateCardWarning');
+      const dup = findDuplicateCard(input.value);
+      if (dup) {
+        input.classList.add('input-error');
+        const lineInfo = currentUser.role === 'admin' ? ` (Line ${dup.line_no})` : '';
+        warning.textContent = `Duplicate Card No.: "${dup.card_no}" already exists for ${dup.name}${lineInfo}.`;
+        warning.style.display = 'block';
+        return true;
+      }
+      input.classList.remove('input-error');
+      warning.style.display = 'none';
+      return false;
+    }
+
+    function addNewOperator() {
+      const cardNo = document.getElementById('newCard').value.trim();
+      const name = document.getElementById('newName').value.trim();
+      if (!cardNo || !name) {
+        showToast('Card No. and Name are required.', true);
+        return;
+      }
+      if (checkDuplicateCardLive()) {
+        showToast(`Card No. "${cardNo}" already exists.`, true);
+        document.getElementById('newCard').focus();
+        return;
+      }
+
+      const activeLine = currentUser.role === 'writer'
+        ? Number(currentUser.assigned_line)
+        : Number(document.getElementById('lineSelect').value);
+
+      employeesDB.push({
+        line_no: activeLine,
+        card_no: cardNo,
+        name,
+        doj: document.getElementById('newDoj').value.trim(),
+        grade: document.getElementById('newGrade').value.trim(),
+        section: document.getElementById('newSection').value.trim(),
+        optn_code: document.getElementById('newOptn').value.trim(),
+        machine: document.getElementById('newMachine').value.trim(),
+        operation: document.getElementById('newOp').value.trim(),
+        sam: parseFloat(document.getElementById('newSam').value) || 0
+      });
+      employeesDB.sort((a, b) => compareCardAsc(a.card_no, b.card_no));
+      persistEmployees();
+
+      ['newCard', 'newName', 'newDoj', 'newGrade', 'newSection', 'newOptn', 'newMachine', 'newOp', 'newSam']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      checkDuplicateCardLive();
+
+      updateEmployeeCountBadge();
+      refreshFilterControls();
+      loadLine(activeLine);
+      showToast(`Operator "${name}" added strictly to Line ${activeLine}.`);
+    }
+
+    // =========================================================================
+    // Save Production, CSV Import, CSV Exports, Clear All
+    // =========================================================================
+    function saveProductionData(silent = false) {
+      const activeLine = currentUser.role === 'writer'
+        ? Number(currentUser.assigned_line)
+        : Number(document.getElementById('lineSelect').value);
+      const dateStr = document.getElementById('prodDate').value;
+      const key = `${dateStr}_line_${activeLine}`;
+
+      const rowMap = {};
+      activeRows.forEach(r => {
+        rowMap[r.card_no] = {
+          section: r.section,
+          optn_code: r.optn_code,
+          machine: r.machine,
+          operation: r.operation,
+          sam: r.sam,
+          target: r.target,
+          custom_target: r.custom_target,
+          working_hours: r.working_hours,
+          custom_hours: r.custom_hours,
+          hours: [...r.hours],
+          sing: r.sing,
+          remarks: r.remarks
+        };
+      });
+
+      productionDB[key] = {
+        meta: {
+          supervisor: document.getElementById('supervisorInput').value.trim(),
+          working_minutes: parseInt(document.getElementById('workingMinutes').value, 10) || 540
+        },
+        rows: rowMap
+      };
+      persistProduction();
+      if (!silent) {
+        showToast(`Saved ${activeRows.length} rows for Line ${activeLine} (${dateStr}).`);
+      }
+    }
+
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function findHeaderIndex(headers, patterns, fallback) {
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (patterns.some(p => h === p || h.includes(p))) return i;
+      }
+      return fallback;
+    }
+
+    function importMasterCSV() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('Access Denied: Admin only.', true);
+        return;
+      }
+      const fileInput = document.getElementById('csvFileInput');
+      if (!fileInput.files || !fileInput.files.length) {
+        showToast('Please choose a CSV file first.', true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const rawText = String(evt.target.result || '').replace(/^\uFEFF/, '');
+        const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) {
+          showToast('CSV file is empty.', true);
+          return;
+        }
+
+        const headers = parseCsvLine(lines[0]);
+        const idxLine    = findHeaderIndex(headers, ['lineno', 'line'], 1);
+        const idxCard    = findHeaderIndex(headers, ['cardno', 'card', 'empno', 'empid'], 2);
+        const idxName    = findHeaderIndex(headers, ['name', 'operator', 'employee'], 3);
+        const idxDoj     = findHeaderIndex(headers, ['doj', 'joining'], 4);
+        const idxGrade   = findHeaderIndex(headers, ['grade'], 5);
+        const idxSection = findHeaderIndex(headers, ['section', 'sec', 'dept'], -1);
+        const idxOptn    = findHeaderIndex(headers, ['optncode', 'optioncode', 'optn', 'opcode'], 6);
+        const idxMachine = findHeaderIndex(headers, ['machine', 'mc'], 7);
+        const idxOp      = findHeaderIndex(headers, ['operation', 'opname'], 8);
+        const idxSam     = findHeaderIndex(headers, ['sam', 'smv'], 9);
+
+        let importedCount = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const cardVal = (cols[idxCard] || '').trim();
+          if (!cardVal) continue;
+
+          const rec = {
+            line_no: Number((cols[idxLine] || '').replace(/[^\d]/g, '')) || 1,
+            card_no: cardVal,
+            name: cols[idxName] || '',
+            doj: cols[idxDoj] || '',
+            grade: cols[idxGrade] || '',
+            section: idxSection >= 0 ? (cols[idxSection] || '') : '',
+            optn_code: cols[idxOptn] || '',
+            machine: cols[idxMachine] || '',
+            operation: cols[idxOp] || '',
+            sam: parseFloat(cols[idxSam]) || 0
+          };
+
+          const existingIdx = employeesDB.findIndex(e => e.card_no.toLowerCase() === cardVal.toLowerCase());
+          if (existingIdx >= 0) employeesDB[existingIdx] = rec;
+          else employeesDB.push(rec);
+          importedCount++;
+        }
+
+        employeesDB.sort((a, b) => compareCardAsc(a.card_no, b.card_no));
+        persistEmployees();
+        populateLineDropdowns();
+        updateEmployeeCountBadge();
+        refreshFilterControls();
+        loadLine(Number(document.getElementById('lineSelect').value));
+        fileInput.value = '';
+        showToast(`Imported ${importedCount} employees into master database.`);
+      };
+      reader.readAsText(fileInput.files[0]);
+    }
+
+    function triggerDownload(csvContent, filename) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? '');
+      return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function downloadMasterTemplate() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const header = ['SR NO', 'Line No', 'Card No', 'Name', 'DOJ', 'GRADE', 'Section', 'Optn Code', 'Machine', 'OPERATION', 'SAM'];
+      const sorted = [...employeesDB].sort((a, b) => (a.line_no - b.line_no) || compareCardAsc(a.card_no, b.card_no));
+      const rows = sorted.map((e, i) => [i + 1, e.line_no, e.card_no, e.name, e.doj, e.grade, e.section, e.optn_code, e.machine, e.operation, e.sam].map(csvEscape).join(','));
+      triggerDownload([header.join(','), ...rows].join('\n'), 'employee_master_template.csv');
+      showToast('Downloaded Master Template CSV.');
+    }
+
+    function formatProductionRowCsv(sr, dateStr, supervisor, r) {
+      const prod = r.hours.reduce((s, v) => s + (parseFloat(v) || 0), 0);
+      const samVal = parseFloat(r.sam) || 0;
+      const samProd = prod * samVal;
+      const availMins = (parseFloat(r.working_hours) || 0) * 60;
+      const eff = availMins > 0 ? ((samProd / availMins) * 100).toFixed(1) + '%' : '0.0%';
+      const model = extractModelCategory(r.optn_code);
+      return [
+        sr, dateStr, r.line_no, supervisor, r.card_no, r.name, r.doj, r.grade,
+        r.section, model, r.optn_code, r.machine, r.operation, samVal, r.target,
+        r.working_hours, ...r.hours, prod, samProd.toFixed(2), eff, r.sing, r.remarks
+      ].map(csvEscape).join(',');
+    }
+
+    function exportLineCSV() {
+      const lineNo = currentUser.role === 'writer'
+        ? Number(currentUser.assigned_line)
+        : Number(document.getElementById('lineSelect').value);
+      const dateStr = document.getElementById('prodDate').value;
+      const supervisor = document.getElementById('supervisorInput').value.trim();
+
+      const header = 'SR,DATE,LINE NO,SUPERVISOR,CARD NO,NAME,DOJ,GRADE,SECTION,MODEL,OPTN CODE,MACHINE,OPERATION,SAM,TARGET,WORKING HOURS,H1,H2,H3,H4,H5,H6,H7,H8,H9,PRODUCTION,SAM PRODUCED,EFF %,SING,REMARKS';
+      const sorted = [...activeRows].sort((a, b) => compareCardAsc(a.card_no, b.card_no));
+      const lines = sorted.map((r, i) => formatProductionRowCsv(i + 1, dateStr, supervisor, r));
+      triggerDownload([header, ...lines].join('\n'), `line_${lineNo}_production_${dateStr}.csv`);
+      showToast(`Exported Line ${lineNo} CSV.`);
+    }
+
+    function exportAllCombinedCSV() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('Access Denied: Admin only.', true);
+        return;
+      }
+      saveProductionData(true);
+
+      const dateStr = document.getElementById('prodDate').value;
+      const header = 'SR,DATE,LINE NO,SUPERVISOR,CARD NO,NAME,DOJ,GRADE,SECTION,MODEL,OPTN CODE,MACHINE,OPERATION,SAM,TARGET,WORKING HOURS,H1,H2,H3,H4,H5,H6,H7,H8,H9,PRODUCTION,SAM PRODUCED,EFF %,SING,REMARKS';
+
+      const lineSet = new Set();
+      for (let i = 1; i <= 14; i++) lineSet.add(i);
+      employeesDB.forEach(e => lineSet.add(Number(e.line_no)));
+      const sortedLines = [...lineSet].sort((a, b) => a - b);
+
+      const csvLines = [];
+      let sr = 1;
+
+      sortedLines.forEach(lineNum => {
+        const savedDay = productionDB[`${dateStr}_line_${lineNum}`] || { meta: { supervisor: '', working_minutes: 540 }, rows: {} };
+        const defaultHrs = Number(((savedDay.meta.working_minutes || 540) / 60).toFixed(2));
+        const lineEmps = employeesDB
+          .filter(e => Number(e.line_no) === Number(lineNum))
+          .sort((a, b) => compareCardAsc(a.card_no, b.card_no));
+
+        lineEmps.forEach(emp => {
+          const s = savedDay.rows[emp.card_no];
+          const rowObj = s ? {
+            line_no: lineNum,
+            card_no: emp.card_no,
+            name: emp.name,
+            doj: emp.doj,
+            grade: emp.grade,
+            section: s.section ?? emp.section,
+            optn_code: s.optn_code ?? emp.optn_code,
+            machine: s.machine ?? emp.machine,
+            operation: s.operation ?? emp.operation,
+            sam: parseFloat(s.sam ?? emp.sam) || 0,
+            target: parseFloat(s.target) || calcTargetFromSam(s.sam ?? emp.sam, s.working_hours ?? defaultHrs),
+            working_hours: parseFloat(s.working_hours ?? defaultHrs) || defaultHrs,
+            hours: Array.isArray(s.hours) ? s.hours : ['', '', '', '', '', '', '', '', ''],
+            sing: s.sing || '',
+            remarks: s.remarks || ''
+          } : {
+            line_no: lineNum,
+            card_no: emp.card_no,
+            name: emp.name,
+            doj: emp.doj,
+            grade: emp.grade,
+            section: emp.section,
+            optn_code: emp.optn_code,
+            machine: emp.machine,
+            operation: emp.operation,
+            sam: parseFloat(emp.sam) || 0,
+            target: calcTargetFromSam(emp.sam, defaultHrs),
+            working_hours: defaultHrs,
+            hours: ['', '', '', '', '', '', '', '', ''],
+            sing: '',
+            remarks: ''
+          };
+          csvLines.push(formatProductionRowCsv(sr++, dateStr, savedDay.meta.supervisor || '', rowObj));
+        });
+      });
+
+      triggerDownload([header, ...csvLines].join('\n'), `ALL_LINES_COMBINED_MASTER_${dateStr}.csv`);
+      showToast(`Exported combined Master CSV (${csvLines.length} rows).`);
+    }
+
+    function openClearModal() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      document.getElementById('clearConfirmModal').classList.remove('hidden');
+    }
+
+    function closeClearModal() {
+      document.getElementById('clearConfirmModal').classList.add('hidden');
+    }
+
+    function confirmClearAllData() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      employeesDB = [];
+      productionDB = {};
+      activeRows = [];
+      persistEmployees();
+      persistProduction();
+      closeClearModal();
+      updateEmployeeCountBadge();
+      refreshFilterControls();
+      loadLine(Number(document.getElementById('lineSelect').value));
+      showToast('All employee and production records cleared.');
+    }
+
+    // =========================================================================
+    // STRICT ADMIN-ONLY User Management & Password Change
+    // =========================================================================
+    function openUserModal() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('Access Denied: Only Admin can manage users.', true);
+        return;
+      }
+      document.getElementById('userModal').classList.remove('hidden');
+      renderUsersTable();
+    }
+
+    function closeUserModal() {
+      document.getElementById('userModal').classList.add('hidden');
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = usersDB.map(u => {
+        const isSelf = Number(u.id) === Number(currentUser.id);
+        const isActive = Boolean(Number(u.is_active));
+        const roleLabel = u.role === 'admin' ? 'Admin (All Lines)' : `Writer — Line ${u.assigned_line}`;
+        const statusBadge = isActive
+          ? '<span class="status-pill active">Active</span>'
+          : '<span class="status-pill disabled">Disabled</span>';
+        const toggleBtn = isSelf
+          ? ''
+          : `<button type="button" class="${isActive ? 'danger' : 'secondary'}" style="padding:5px 10px;" onclick="adminToggleUserStatus(${u.id}, ${isActive ? 0 : 1})">${isActive ? 'Disable' : 'Enable'}</button>`;
+
+        return `
+          <tr>
+            <td class="mono"><strong>${escapeHtml(u.username)}</strong></td>
+            <td>${escapeHtml(roleLabel)}</td>
+            <td><input type="text" id="usr-name-${u.id}" value="${escapeHtml(u.display_name)}" style="width:170px; font-family:var(--font-sans); text-align:left;" /></td>
+            <td><input type="password" id="usr-pwd-${u.id}" placeholder="Leave blank to keep" style="width:165px;" /></td>
+            <td>${statusBadge}</td>
+            <td style="display:flex; gap:6px; justify-content:center; align-items:center;">
+              <button type="button" class="primary-solid" style="padding:5px 11px;" onclick="adminUpdateUser(${u.id})">Save</button>
+              ${toggleBtn}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adminUpdateUser(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const user = usersDB.find(u => Number(u.id) === Number(userId));
+      if (!user) return;
+      const displayName = document.getElementById(`usr-name-${userId}`).value.trim();
+      const newPassword = document.getElementById(`usr-pwd-${userId}`).value;
+
+      if (!displayName) {
+        showToast('Display name cannot be empty.', true);
+        return;
+      }
+      if (newPassword && newPassword.length < 6) {
+        showToast('New password must be at least 6 characters.', true);
+        return;
+      }
+
+      user.display_name = displayName;
+      if (newPassword) user.password = newPassword;
+      persistUsers();
+
+      document.getElementById(`usr-pwd-${userId}`).value = '';
+      if (Number(userId) === Number(currentUser.id)) {
+        currentUser.display_name = displayName;
+        document.getElementById('activeUserBadge').textContent = displayName;
+        try { sessionStorage.setItem(STORE_SESSION_KEY, JSON.stringify(currentUser)); } catch (_) {}
+      }
+      showToast(newPassword ? `Updated "${user.username}" display name and password.` : `Updated "${user.username}" display name.`);
+    }
+
+    function adminToggleUserStatus(userId, nextActive) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      if (Number(userId) === Number(currentUser.id)) {
+        showToast('You cannot disable your own Admin account.', true);
+        return;
+      }
+      const user = usersDB.find(u => Number(u.id) === Number(userId));
+      if (!user) return;
+      user.is_active = nextActive ? 1 : 0;
+      persistUsers();
+      renderUsersTable();
+      showToast(nextActive ? `Enabled "${user.username}".` : `Disabled "${user.username}".`);
+    }
+
+    function openMyPasswordModal() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('Access Denied: Only Admin can change passwords.', true);
+        return;
+      }
+      document.getElementById('curPwdInput').value = '';
+      document.getElementById('newPwdInput').value = '';
+      document.getElementById('confirmPwdInput').value = '';
+      document.getElementById('myPwdError').style.display = 'none';
+      document.getElementById('myPasswordModal').classList.remove('hidden');
+    }
+
+    function closeMyPasswordModal() {
+      document.getElementById('myPasswordModal').classList.add('hidden');
+    }
+
+    function submitMyPasswordChange(event) {
+      event.preventDefault();
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('Access Denied: Only Admin can change passwords.', true);
+        return;
+      }
+      const curPwd = document.getElementById('curPwdInput').value;
+      const newPwd = document.getElementById('newPwdInput').value;
+      const confPwd = document.getElementById('confirmPwdInput').value;
+      const errEl = document.getElementById('myPwdError');
+      errEl.style.display = 'none';
+
+      const user = usersDB.find(u => Number(u.id) === Number(currentUser.id));
+      if (!user || user.password !== curPwd) {
+        errEl.textContent = 'Current password is incorrect.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (newPwd.length < 6) {
+        errEl.textContent = 'New password must be at least 6 characters.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (newPwd !== confPwd) {
+        errEl.textContent = 'New password and confirm password do not match.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      user.password = newPwd;
+      persistUsers();
+      closeMyPasswordModal();
+      showToast('Admin password updated successfully.');
+    }
+
+    // =========================================================================
+    // Bootstrap
+    // =========================================================================
+    (function bootstrap() {
+      loadStore();
+      document.getElementById('prodDate').value = new Date().toISOString().slice(0, 10);
+      window.addEventListener('resize', handleViewportResize);
+
+      try {
+        const savedSession = sessionStorage.getItem(STORE_SESSION_KEY);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          const dbUser = usersDB.find(u => u.username === parsed.username && Number(u.is_active) === 1);
+          if (dbUser) {
+            currentUser = {
+              id: dbUser.id,
+              username: dbUser.username,
+              role: dbUser.role,
+              assigned_line: dbUser.assigned_line,
+              display_name: dbUser.display_name
+            };
+            enterApp();
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
